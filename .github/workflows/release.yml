@@ -1,7 +1,12 @@
 name: Publish Reader
 on:
+  workflow_dispatch:
   push:
-    tags: ['v2.0']
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+env:
+  RELEASE_TAG: v2.0
+concurrency: reader-release-v2.0
 permissions:
   contents: read
 
@@ -14,17 +19,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: refs/tags/v2.0
           persist-credentials: false
-      - name: Check release notes
-        run: test -s "releases/$GITHUB_REF_NAME.md"
-      - name: Test and build Reader
-        run: ./Scripts/check.sh
-      - name: Package and verify
-        run: ./Scripts/package.sh "${GITHUB_REF_NAME#v}"
-      - name: Publish stable release
+      - name: Skip an already published version
+        id: check
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 \
-            --verify-tag --latest --title "Reader $GITHUB_REF_NAME" \
-            --notes-file "releases/$GITHUB_REF_NAME.md"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check release notes
+        if: steps.check.outputs.published != 'true'
+        run: test -s "releases/$RELEASE_TAG.md"
+      - name: Test and build Reader
+        if: steps.check.outputs.published != 'true'
+        run: ./Scripts/check.sh
+      - name: Package and verify
+        if: steps.check.outputs.published != 'true'
+        run: ./Scripts/package.sh "${RELEASE_TAG#v}"
+      - name: Publish stable release
+        if: steps.check.outputs.published != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE_TAG" dist/*.zip dist/*.sha256 \
+            --verify-tag --latest --title "Reader $RELEASE_TAG" \
+            --notes-file "releases/$RELEASE_TAG.md"
