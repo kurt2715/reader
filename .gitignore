@@ -1,8 +1,12 @@
+# macOS and Xcode user state
 .DS_Store
-build/
-.build/
-DerivedData/
+xcuserdata/
 *.xcuserstate
-*.xcworkspace/xcuserdata/
-*.xcodeproj/xcuserdata/
-*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Local builds, test results and release packages
+/build/
+/.build/
+/dist/
+DerivedData/
+*.xcresult
+*.xcarchive

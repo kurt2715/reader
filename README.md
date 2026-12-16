@@ -1,72 +1,76 @@
-# Reader (macOS)
+<p align="center">
+  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128x128.png" width="96" alt="Reader 白鲸图标">
+</p>
 
-一个面向 Apple Silicon 的 macOS 电子书阅读器，主打一个上班摸鱼功能。
-完全透明，无菜单栏，除了电子书内容文字没有任何其他东西。
-<img width="1202" height="642" alt="image" src="https://github.com/user-attachments/assets/95e1c59d-1c1b-45e8-b090-205611790077" />
+# Reader
 
-- 支持格式：`txt`、`pdf`、`epub`、`mobi`、`azw3`
-- 支持透明模式、全文检索、目录跳转、返回上一个位置
-- 首页持久化书目（仅记录本地路径，不复制原文件）
-- 记住阅读进度（文本滚动比例 / PDF 页码）
+面向 Apple Silicon Mac 的本地电子书阅读器。鼠标移入窗口可查看工具栏、章节和进度，移出后隐藏控件与边框。普通模式和透明模式共用同一套阅读操作。
 
-## 1. 当前功能
+## 开始阅读
 
-### 1.1 导入与书库
-- 首页支持多选导入文件
-- 支持从首页移除书目（不会删除本地文件）
-- 重启应用后，已导入书目仍会显示
+1. 在书库右上角导入一本或多本书。书库按最近打开时间排序，可按书名、作者或译者搜索。
+2. 点击书名继续阅读。左右方向键或 Page Up、Page Down 翻页。文本模式下，下一页尽量保留上一页最后一整行。
+3. 在顶部点击「字」调整字号、字色和透明度。拖动书名区域移动窗口，拖动底部进度条跳转。
+4. 在书库点击「…」或右键点击书目，编辑图书信息、管理图片备注或移除书目。移除书目会保留原文件。
 
-### 1.2 阅读模式
-- 主阅读窗口使用隐藏标题栏，保持尽量干净的阅读视图
-- 文本类（TXT/EPUB/MOBI/AZW3/PDF 文本模式）支持：
-  - 字号调整
-  - 字体颜色（黑/白）
-- PDF 支持两种模式：
-  - `PDF Original Layout`
-  - `PDF Text Mode`（提取可选中文本后按文本阅读）
+### 格式支持
 
-### 1.3 透明模式
-- 一键开关透明模式
-- 透明度可调（50% 到 100%）
+| 格式 | 阅读方式 | 目录来源 |
+| --- | --- | --- |
+| TXT | 自动换行，可调字号 | 识别常见章节标题 |
+| EPUB | WebKit 排版 | 书内 NCX 目录 |
+| MOBI、AZW3 | 通过本机 Calibre 临时转换为 EPUB | 转换后的 NCX 目录 |
+| PDF | 原版排版或提取文字重排 | PDF 书签 |
 
-### 1.4 全文检索（Cmd+F）
-- 独立可拖动检索窗口
-- 支持当前已打开书籍的全文检索
-- 点击检索结果自动跳转到命中位置
-- 检索结果中关键字高亮显示
-- 跳转前自动记录当前位置，可用“返回上一个位置”回退
+仅 MOBI、AZW3 需要安装 [Calibre](https://calibre-ebook.com/download_osx)。Reader 会在 Calibre 应用包、`/opt/homebrew/bin` 和 `/usr/local/bin` 中查找 `ebook-convert`。扫描版 PDF 没有可提取的文字时，请使用原版排版。
 
-### 1.5 目录（Cmd+T）
-- 独立可拖动目录窗口
-- 点击目录项自动跳转
-- 跳转前自动记录当前位置，可回退
-- 目录来源：
-  - `epub/mobi/azw3`：优先使用书内目录（NCX）
-  - `pdf`：使用 PDF Outline/书签
-  - `txt`：按常见章节标题规则自动识别（如“第X章/第X幕/序幕/尾声/Chapter”等）
+### 图片备注
 
-### 1.6 返回上一个位置（Cmd+[）
-- 适用于：
-  - 内部链接跳转
-  - 全文检索跳转
-  - 目录跳转
+在书库或阅读窗口选择「图片备注」，可为每本书链接多张本地图片。使用左右方向键切换图片，双击放大或适应窗口，按 Esc 关闭。图片移动后，可用「重新链接」更新路径。
 
-## 2. 快捷键
+### 快捷键
 
-在菜单 `Reader` 中可见：
+| 快捷键 | 操作 |
+| --- | --- |
+| ⌘ ⇧ H | 返回书库 |
+| ⌘ [ | 返回跳转前的位置 |
+| ⌘ F | 全文检索 |
+| ⌘ T | 目录 |
+| ⌘ ⇧ I | 图片备注 |
+| ⌘ ⇧ T | 切换透明模式 |
+| ⌘ ⌥ [ / ] | 不透明度减小或增加 10%，范围 50% 至 100% |
+| ⌘ − / = | 字号减小或增加 1，范围 12 至 42 |
 
-- `Cmd+Shift+H`：返回主页
-- `Cmd+[`：返回上一个位置
-- `Cmd+F`：打开全文检索窗口
-- `Cmd+T`：打开目录窗口
-- `Cmd+Shift+T`：切换透明模式
-- `Cmd+Option+]`：透明度 +10%
-- `Cmd+Option+[`：透明度 -10%
-- `Cmd+=`：字号 +2
-- `Cmd+-`：字号 -2
+## 数据与备份
 
-## 3. 环境要求
+书库、阅读进度和图片链接保存在 `~/Library/Application Support/Reader/` 下，分别对应 `library_catalog.json`、`reading_progress.json`、`image_notes.json`。书籍和图片按本地路径关联。迁移时请同时备份原书、图片及上述目录，并尽量保持路径不变。
 
-- macOS（Apple Silicon）
-- Xcode 15+
-- `xcodegen`
+## 开发
+
+需要 Apple Silicon、macOS 14 或更高版本和完整的 Xcode。仓库包含共享工程和方案，直接用 Xcode 打开 `Reader.xcodeproj` 并运行 `Reader` 即可。
+
+```sh
+# 运行独立单元测试、构建 Release，并验证本地签名与资源
+./Scripts/check.sh
+```
+
+默认输出为 `build/DerivedData/Build/Products/Release/Reader.app`，可通过 `DERIVED_DATA_PATH` 指定构建目录。脚本不覆盖已安装的应用。Release 使用本地临时签名，公开分发前需另行签名和公证。
+
+### 项目结构
+
+| 目录 | 职责 |
+| --- | --- |
+| `Sources/App` | 应用入口、依赖组装、菜单、路由和窗口管理 |
+| `Sources/Core` | 数据模型、格式导入和本地存储 |
+| `Sources/Features` | 书库、图片备注、阅读控件、导航和各格式渲染器 |
+| `Resources` | 应用图标和 WebKit 阅读脚本 |
+| `Scripts` | 构建检查、图标原稿和生成工具 |
+| `Tests` | 使用临时目录与生成样本的独立测试 |
+
+工程配置以 `project.yml` 为准。增删源文件或调整目标后，使用 XcodeGen 重新生成工程，将配置和工程变更一起提交。日常构建无需安装 XcodeGen。
+
+```sh
+xcodegen generate
+# 仅在更换图标原稿后运行
+swift Scripts/generate_app_icon.swift
+```
